@@ -1,0 +1,21 @@
+name: Heng Mobile Command 24/7 Keepalive
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: heng-keepalive
+  cancel-in-progress: true
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping Cloud Run 24/7 Heartbeat
+        run: |
+          curl -fsS --retry 2 --retry-delay 3 --max-time 45 \
+            "https://heng-mobile-command-70901775095.us-east1.run.app/api/cron/heartbeat?holdSec=20"
+          echo ""
