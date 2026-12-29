@@ -1,0 +1,17 @@
+name: Heng Mobile Command Daily Drive Backup
+
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Trigger Daily Drive + Sheets Backup (09:15 BKK)
+        run: |
+          curl -fsS --retry 2 --retry-delay 5 --max-time 90 -X POST \
+            "https://heng-mobile-command-70901775095.us-east1.run.app/api/cron/backup-drive"
+          echo ""
