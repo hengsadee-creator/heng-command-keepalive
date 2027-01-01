@@ -1,4 +1,4 @@
-name: Heng Mobile Command Daily Drive Backup
+name: Daily Drive Backup & Self-Heal
 
 on:
   schedule:
@@ -8,10 +8,18 @@ on:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Trigger Daily Drive + Sheets Backup (09:15 BKK)
+      - name: Trigger Heng Mobile Command Daily Drive + Sheets Backup (09:15 BKK)
+        continue-on-error: true
         run: |
           curl -fsS --retry 2 --retry-delay 5 --max-time 90 -X POST \
             "https://heng-mobile-command-70901775095.us-east1.run.app/api/cron/backup-drive"
+          echo ""
+
+      - name: Trigger Heng License Store DriveDB & Webhook Self-Heal Check
+        continue-on-error: true
+        run: |
+          curl -fsS --retry 2 --retry-delay 5 --max-time 30 \
+            "https://heng-license-store-70901775095.us-east1.run.app/api/cron/keepalive"
           echo ""

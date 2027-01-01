@@ -1,4 +1,4 @@
-name: Heng Mobile Command 24/7 Keepalive
+name: All Systems 24/7 Keepalive
 
 on:
   schedule:
@@ -12,10 +12,25 @@ concurrency:
 jobs:
   heartbeat:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
-      - name: Ping Cloud Run 24/7 Heartbeat
+      - name: Ping Heng Mobile Command (24/7 Capture Engine)
+        continue-on-error: true
         run: |
           curl -fsS --retry 2 --retry-delay 3 --max-time 45 \
             "https://heng-mobile-command-70901775095.us-east1.run.app/api/cron/heartbeat?holdSec=20"
+          echo ""
+
+      - name: Ping Heng License Store (Storefront + Telegram Bot + DriveDB)
+        continue-on-error: true
+        run: |
+          curl -fsS --retry 2 --retry-delay 3 --max-time 25 \
+            "https://heng-license-store-70901775095.us-east1.run.app/api/cron/keepalive"
+          echo ""
+
+      - name: Ping Naomi Live Cloud (Render 24/7 Warmup)
+        continue-on-error: true
+        run: |
+          curl -fsS --retry 2 --retry-delay 5 --max-time 45 \
+            "https://naomi-live-cloud.onrender.com/health"
           echo ""
